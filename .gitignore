@@ -1,0 +1,59 @@
+# ==============================================================================
+# QUANT INFRASTRUCTURE ENVIRONMENT FILTERS
+# ==============================================================================
+
+# System Secrets & Private API Keys
+.env
+*.env
+config.json
+secrets.ini
+credentials.yml
+
+# Python Performance Caches & Local Virtual Environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Quantitative Data Isolation (CRITICAL: Prevents Git Drag)
+*.csv
+*.parquet
+*.h5
+*.hdf5
+*.jsonl
+*.xlsx
+.shared_data/
+data_cache/
+./**/data/
+
+# Jupyter Notebook Runtime & Visual Checkpoints
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+*.log
+
+# C++ Compilation Outputs (For multi-language modules)
+*.o
+*.obj
+*.out
+*.exe
+*.a
+*.lib
+*.so
+*.dll
+build/
+bin/
+
+# Operating System Metadata
+.DS_Store
+.DS_Store?
+html/
+Thumbs.db

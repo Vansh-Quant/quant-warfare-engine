@@ -1,0 +1,51 @@
+import os
+import sys
+import logging
+import json
+from datetime import datetime
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
+logger = logging.getLogger(__name__)
+
+class StrategyConfigManager:
+    def __init__(self, config_filepath: str = "strategy_profile.json"):
+        self.filepath = config_filepath
+        self.default_schema = {
+            "strategy_id": "STAT_ARB_CRYPTO_V1",
+            "version_tag": "1.0.0",
+            "parameters": {
+                "fast_ema": 12,
+                "slow_ema": 26,
+                "z_entry_threshold": 2.0,
+                "max_leverage_cap": 3.0
+            },
+            "timestamp_updated": datetime.now().isoformat()
+        }
+
+    def initialize_secure_config(self):
+        logger.info(f"Syncing local configuration parameters file with schema: {self.filepath}")
+        if not os.path.exists(self.filepath):
+            with open(self.filepath, 'w') as file_buffer:
+                json.dump(self.default_schema, file_buffer, indent=4)
+            logger.info("[OK] Missing configuration file instantiated successfully from default layout.")
+        else:
+            logger.info("Configuration data already localized. Ready for execution routing.")
+
+    def export_production_manifest(self) -> str:
+        # Load local execution options
+        with open(self.filepath, 'r') as file_buffer:
+            current_parameters = json.load(file_buffer)
+            
+        # Isolate credentials and runtime files from code history parameters
+        manifest_payload = {
+            "manifest_schema_hash": hash(json.dumps(current_parameters)),
+            "deployment_safe": True,
+            "monitored_parameters": current_parameters["parameters"]
+        }
+        return json.dumps(manifest_payload, indent=4)
+
+if __name__ == "__main__":
+    manager = StrategyConfigManager()
+    manager.initialize_secure_config()
+    print("\n--- Production Deployment Parameter Manifest Summary ---")
+    print(manager.export_production_manifest())

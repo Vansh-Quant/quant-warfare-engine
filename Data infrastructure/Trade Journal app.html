@@ -1,0 +1,64 @@
+// Localized storage engine setup for trading session analytics
+class TradingJournalEngine {
+    constructor() {
+        this.storageKey = "qw_journal_entries";
+        this.entries = this._loadFromStorage();
+    }
+
+    logSession(pnl, slippageBps, biasArray, completedTasks, observationNotes) {
+        const sessionLog = {
+            id: "session_" + Date.now(),
+            date: new Date().toISOString().split('T')[0],
+            gross_pnl: parseFloat(pnl) || 0.0,
+            execution_slippage_bps: parseFloat(slippageBps) || 0.0,
+            cognitive_biases_flagged: biasArray || [],
+            tasks_completed: completedTasks || "",
+            notes: observationNotes || "",
+            timestamp: new Date().toISOString()
+        };
+
+        this.entries.push(sessionLog);
+        this._saveToStorage();
+        console.log("[OK] Trading session successfully logged to local state storage.");
+        return sessionLog;
+    }
+
+    computePerformanceTelemetry() {
+        const totalEntries = this.entries.length;
+        if (totalEntries === 0) return { total_pnl: 0, average_slippage: 0, bias_frequency: {} };
+
+        let totalPnl = 0;
+        let runningSlippageSum = 0;
+        const biasMap = {};
+
+        this.entries.forEach(entry => {
+            totalPnl += entry.gross_pnl;
+            runningSlippageSum += entry.execution_slippage_bps;
+            
+            entry.cognitive_biases_flagged.forEach(bias => {
+                biasMap[bias] = (biasMap[bias] || 0) + 1;
+            });
+        });
+
+        return {
+            total_sessions_logged: totalEntries,
+            aggregated_net_pnl: totalPnl,
+            calculated_average_slippage_bps: totalSlippageSum / totalEntries,
+            frequency_attribution_biases: biasMap
+        };
+    }
+
+    _loadFromStorage() {
+        const data = localStorage.getItem(this.storageKey);
+        return data ? JSON.parse(data) : [];
+    }
+
+    _saveToStorage() {
+        localStorage.setItem(this.storageKey, JSON.stringify(this.entries));
+    }
+}
+
+// Test validation layout execution code block
+const journal = new TradingJournalEngine();
+journal.logSession(450.0, 2.3, ["FOMO", "Early Exit"], "Completed #012 Mean Reversion logic engine testing.", "Volatility expanded at open.");
+console.log(journal.computePerformanceTelemetry());
